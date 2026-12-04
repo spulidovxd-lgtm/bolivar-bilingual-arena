@@ -21,62 +21,91 @@
   <main class="arena-shell">
     <header class="arena-topbar">
       <span class="topbar-brand">BOLÍVAR ARENA // EN ↔ ES</span>
-      <button
-        type="button"
-        id="sound-toggle-btn"
-        class="sound-toggle"
-        aria-pressed="true"
-        aria-label="Silenciar efectos de sonido"
-      >
-        <svg
-          class="sound-icon icon-sound-on"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+
+      <div class="topbar-controls">
+        <div
+          class="lang-toggle"
+          role="group"
+          aria-label="Idioma de la interfaz"
+          data-i18n-aria="langGroupAria"
         >
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-        </svg>
-        <svg
-          class="sound-icon icon-sound-off"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+          <button
+            type="button"
+            class="lang-btn is-active"
+            data-lang="es"
+            aria-pressed="true"
+          >
+            ES
+          </button>
+          <button
+            type="button"
+            class="lang-btn"
+            data-lang="en"
+            aria-pressed="false"
+          >
+            EN
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="sound-toggle-btn"
+          class="sound-toggle"
+          aria-pressed="true"
+          aria-label="Silenciar efectos de sonido"
         >
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-          <line x1="23" y1="9" x2="17" y2="15" />
-          <line x1="17" y1="9" x2="23" y2="15" />
-        </svg>
-        <span id="sound-toggle-label" class="sound-toggle-label">Sonido</span>
-      </button>
+          <svg
+            class="sound-icon icon-sound-on"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg
+            class="sound-icon icon-sound-off"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+          <span id="sound-toggle-label" class="sound-toggle-label">Sonido</span>
+        </button>
+      </div>
     </header>
 
     <!-- PANTALLA DE INICIO -->
     <section id="start-screen" class="screen card is-active" aria-labelledby="start-title">
       <div class="brand-pill">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>HIGH SCHOOL BILINGUAL CHALLENGE</span>
+        <span data-i18n="brandPill">DESAFÍO BILINGÜE HIGH SCHOOL</span>
       </div>
 
       <h1 id="start-title" class="hero-title">
         Bolívar Bilingual <span class="neon-accent">Arena</span>
       </h1>
       <p class="hero-subtitle">
-        Pon a prueba tu agilidad mental entre el inglés y el español con
-        <strong>expresiones idiomáticas</strong> y <strong>vocabulario académico avanzado</strong>.
+        <span data-i18n="heroSubtitleStart">Pon a prueba tu agilidad mental entre el inglés y el español con </span>
+        <strong data-i18n="heroSubtitleIdioms">expresiones idiomáticas</strong>
+        <span data-i18n="heroSubtitleAnd"> y </span>
+        <strong data-i18n="heroSubtitleAcademic">vocabulario académico avanzado</strong><span data-i18n="heroSubtitleEnd">.</span>
       </p>
 
       <div class="mode-section">
-        <p class="section-label" id="mode-label">Selecciona el modo de juego</p>
+        <p class="section-label" id="mode-label" data-i18n="modeLabel">Selecciona el modo de juego</p>
         <div class="mode-grid" role="radiogroup" aria-labelledby="mode-label">
           <button
             type="button"
@@ -86,8 +115,8 @@
             aria-checked="true"
           >
             <span class="mode-direction">EN <span aria-hidden="true">→</span> ES</span>
-            <span class="mode-title">Inglés a Español</span>
-            <span class="mode-desc">Lee el término o idiom en inglés y elige su significado preciso.</span>
+            <span class="mode-title" data-i18n="modeEnEsTitle">Inglés a Español</span>
+            <span class="mode-desc" data-i18n="modeEnEsDesc">Lee el término o idiom en inglés y elige su significado preciso.</span>
           </button>
 
           <button
@@ -98,42 +127,48 @@
             aria-checked="false"
           >
             <span class="mode-direction mode-direction--violet">ES <span aria-hidden="true">→</span> EN</span>
-            <span class="mode-title">Español a Inglés</span>
-            <span class="mode-desc">Lee el concepto en español y selecciona la expresión exacta en inglés.</span>
+            <span class="mode-title" data-i18n="modeEsEnTitle">Español a Inglés</span>
+            <span class="mode-desc" data-i18n="modeEsEnDesc">Lee el concepto en español y selecciona la expresión exacta en inglés.</span>
           </button>
         </div>
       </div>
 
-      <ul class="rules-strip" aria-label="Reglas del desafío">
+      <ul class="rules-strip" aria-label="Reglas del desafío" data-i18n-aria="rulesGroupAria">
         <li class="rule-chip">
           <span class="rule-value">12</span>
-          <span class="rule-label">Preguntas</span>
+          <span class="rule-label" data-i18n="ruleQuestions">Preguntas</span>
         </li>
         <li class="rule-chip">
           <span class="rule-value">15s</span>
-          <span class="rule-label">Por pregunta</span>
+          <span class="rule-label" data-i18n="rulePerQuestion">Por pregunta</span>
         </li>
         <li class="rule-chip">
           <span class="rule-value">🔥</span>
-          <span class="rule-label">Bono por racha</span>
+          <span class="rule-label" data-i18n="ruleStreakBonus">Bono por racha</span>
         </li>
       </ul>
 
       <div class="start-actions">
-        <button type="button" id="start-btn" class="btn btn-primary btn-lg">
+        <button type="button" id="start-btn" class="btn btn-primary btn-lg" data-i18n="startBtn">
           Comenzar Desafío
         </button>
       </div>
     </section>
 
     <!-- PANTALLA DE JUEGO -->
-    <section id="quiz-screen" class="screen card" aria-label="Área de juego" hidden>
+    <section
+      id="quiz-screen"
+      class="screen card"
+      aria-label="Área de juego"
+      data-i18n-aria="quizScreenAria"
+      hidden
+    >
       <header class="hud-bar">
         <div class="hud-progress">
           <div class="hud-progress-top">
             <span id="progress-text" class="mono-label">Pregunta 1 / 12</span>
             <span id="score-text" class="mono-label">
-              Puntaje: <strong id="score-value">0</strong>
+              <span data-i18n="scoreLabel">Puntaje:</span> <strong id="score-value">0</strong>
             </span>
           </div>
           <div class="progress-track" aria-hidden="true">
@@ -144,7 +179,7 @@
         <div class="hud-badges">
           <div id="streak-badge" class="stat-pill stat-pill--streak" aria-live="polite">
             <span aria-hidden="true">🔥</span>
-            <span>Racha</span>
+            <span data-i18n="streakLabel">Racha</span>
             <strong id="streak-value" class="mono-num">0</strong>
           </div>
 
@@ -168,7 +203,13 @@
         <p id="question-context" class="question-context"></p>
       </article>
 
-      <div id="options-grid" class="options-grid" role="group" aria-label="Opciones de respuesta"></div>
+      <div
+        id="options-grid"
+        class="options-grid"
+        role="group"
+        aria-label="Opciones de respuesta"
+        data-i18n-aria="optionsGroupAria"
+      ></div>
 
       <div id="feedback-panel" class="feedback-panel" aria-live="polite" hidden>
         <div class="feedback-content">
@@ -182,7 +223,13 @@
     </section>
 
     <!-- PANTALLA FINAL -->
-    <section id="result-screen" class="screen card" aria-labelledby="result-title" hidden>
+    <section
+      id="result-screen"
+      class="screen card"
+      aria-labelledby="result-title"
+      data-i18n-aria="resultScreenAria"
+      hidden
+    >
       <div class="result-header">
         <span id="result-rank-badge" class="rank-badge">Rango Académico</span>
         <h2 id="result-title" class="result-title">¡Desafío completado!</h2>
@@ -191,33 +238,33 @@
 
       <div class="stats-grid">
         <div class="stat-box stat-box--accent">
-          <span class="stat-box-label">Puntaje Total</span>
+          <span class="stat-box-label" data-i18n="statTotalScore">Puntaje Total</span>
           <strong id="final-score" class="stat-box-value mono-num">0</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-box-label">Aciertos</span>
+          <span class="stat-box-label" data-i18n="statCorrect">Aciertos</span>
           <strong id="final-correct" class="stat-box-value mono-num">0 / 12</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-box-label">Precisión</span>
+          <span class="stat-box-label" data-i18n="statAccuracy">Precisión</span>
           <strong id="final-accuracy" class="stat-box-value mono-num">0%</strong>
         </div>
         <div class="stat-box">
-          <span class="stat-box-label">Mejor Racha</span>
+          <span class="stat-box-label" data-i18n="statBestStreak">Mejor Racha</span>
           <strong id="final-best-streak" class="stat-box-value mono-num">0 🔥</strong>
         </div>
       </div>
 
       <details class="review-accordion">
-        <summary class="review-summary">Ver repaso de las 12 preguntas</summary>
+        <summary class="review-summary" data-i18n="reviewSummary">Ver repaso de las 12 preguntas</summary>
         <ul id="review-list" class="review-list"></ul>
       </details>
 
       <div class="result-actions">
-        <button type="button" id="restart-btn" class="btn btn-primary btn-lg">
+        <button type="button" id="restart-btn" class="btn btn-primary btn-lg" data-i18n="restartBtn">
           Jugar de nuevo
         </button>
-        <button type="button" id="change-mode-btn" class="btn btn-secondary btn-lg">
+        <button type="button" id="change-mode-btn" class="btn btn-secondary btn-lg" data-i18n="changeModeBtn">
           Cambiar modo
         </button>
       </div>
