@@ -6,6 +6,8 @@
   const BASE_POINTS = 100;
   const TIME_BONUS_PER_SEC = 10;
   const STREAK_BONUS = 25;
+  const VICTORY_THRESHOLD = 6;
+  const SOUND_STORAGE_KEY = 'bolivar_arena_sound';
   const OPTION_KEYS = ['A', 'B', 'C', 'D'];
 
   /**
@@ -317,6 +319,9 @@
 
   // Referencias al DOM
   const dom = {
+    soundToggleBtn: document.getElementById('sound-toggle-btn'),
+    soundToggleLabel: document.getElementById('sound-toggle-label'),
+
     screens: {
       start: document.getElementById('start-screen'),
       quiz: document.getElementById('quiz-screen'),
@@ -369,8 +374,146 @@
     timeLeft: TIME_PER_QUESTION,
     timerId: null,
     isAnswered: false,
+    soundEnabled: loadSoundPreference(),
     history: []
   };
+
+  /**
+   * Lee y guarda la preferencia de audio de forma segura.
+   */
+  function loadSoundPreference() {
+    try {
+      const saved = window.localStorage.getItem(SOUND_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  }
+
+  function saveSoundPreference(enabled) {
+    try {
+      window.localStorage.setItem(SOUND_STORAGE_KEY, String(enabled));
+    } catch {
+      // Ignorar si el almacenamiento local está bloqueado
+    }
+  }
+
+  /**
+   * Motor de efectos de sonido sintetizados mediante Web Audio API.
+   */
+  const soundEngine = {
+    ctx: null,
+
+    getContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      if (!this.ctx) {
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+
+    playSequence(notes) {
+      if (!state.soundEnabled) return;
+      const ctx = this.getContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      notes.forEach(({ freq, endFreq, type = 'sine', duration = 0.14, delay = 0, gainValue = 0.12 }) => {
+        const start = now + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+        }
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(gainValue, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      });
+    },
+
+    playCorrect(streak) {
+      const notes = [
+        { freq: 523.25, type: 'triangle', duration: 0.11, delay: 0, gainValue: 0.13 },
+        { freq: 659.25, type: 'triangle', duration: 0.13, delay: 0.07, gainValue: 0.13 },
+        { freq: 783.99, type: 'sine', duration: 0.18, delay: 0.14, gainValue: 0.14 }
+      ];
+      if (streak >= 2) {
+        notes.push({ freq: 1046.5, type: 'sine', duration: 0.22, delay: 0.21, gainValue: 0.12 });
+      }
+      this.playSequence(notes);
+    },
+
+    playWrong() {
+      this.playSequence([
+        { freq: 311.13, endFreq: 261.63, type: 'triangle', duration: 0.15, delay: 0, gainValue: 0.14 },
+        { freq: 220, endFreq: 174.61, type: 'triangle', duration: 0.22, delay: 0.11, gainValue: 0.13 }
+      ]);
+    },
+
+    playTimeout() {
+      this.playSequence([
+        { freq: 523.25, type: 'square', duration: 0.09, delay: 0, gainValue: 0.06 },
+        { freq: 392.0, type: 'square', duration: 0.09, delay: 0.12, gainValue: 0.06 },
+        { freq: 261.63, endFreq: 220, type: 'triangle', duration: 0.24, delay: 0.24, gainValue: 0.12 }
+      ]);
+    },
+
+    playVictory() {
+      this.playSequence([
+        { freq: 523.25, type: 'triangle', duration: 0.13, delay: 0, gainValue: 0.13 },
+        { freq: 659.25, type: 'triangle', duration: 0.13, delay: 0.11, gainValue: 0.13 },
+        { freq: 783.99, type: 'triangle', duration: 0.15, delay: 0.22, gainValue: 0.14 },
+        { freq: 1046.5, type: 'sine', duration: 0.42, delay: 0.34, gainValue: 0.16 }
+      ]);
+    },
+
+    playRoundEnd() {
+      this.playSequence([
+        { freq: 440.0, type: 'sine', duration: 0.14, delay: 0, gainValue: 0.1 },
+        { freq: 523.25, type: 'sine', duration: 0.24, delay: 0.12, gainValue: 0.11 }
+      ]);
+    },
+
+    playToggleOn() {
+      this.playSequence([
+        { freq: 659.25, type: 'sine', duration: 0.08, delay: 0, gainValue: 0.1 }
+      ]);
+    }
+  };
+
+  function updateSoundToggleUI() {
+    const enabled = state.soundEnabled;
+    dom.soundToggleBtn.classList.toggle('is-muted', !enabled);
+    dom.soundToggleBtn.setAttribute('aria-pressed', String(enabled));
+    dom.soundToggleBtn.setAttribute(
+      'aria-label',
+      enabled ? 'Silenciar efectos de sonido' : 'Activar efectos de sonido'
+    );
+    dom.soundToggleLabel.textContent = enabled ? 'Sonido' : 'Silencio';
+  }
+
+  function toggleSound() {
+    state.soundEnabled = !state.soundEnabled;
+    saveSoundPreference(state.soundEnabled);
+    updateSoundToggleUI();
+    if (state.soundEnabled) {
+      soundEngine.playToggleOn();
+    }
+  }
 
   /**
    * Baraja un arreglo usando Fisher-Yates sin modificar el original.
@@ -562,8 +705,10 @@
       const streakBonus = state.streak > 1 ? (state.streak - 1) * STREAK_BONUS : 0;
       earnedPoints = BASE_POINTS + state.timeLeft * TIME_BONUS_PER_SEC + streakBonus;
       state.score += earnedPoints;
+      soundEngine.playCorrect(state.streak);
     } else {
       state.streak = 0;
+      soundEngine.playWrong();
     }
 
     highlightOptions(payload.correct, selectedBtn, isCorrect);
@@ -587,6 +732,7 @@
     highlightOptions(payload.correct, null, false);
     recordHistory(question, payload, false, true);
     updateHud();
+    soundEngine.playTimeout();
     showFeedback({ isCorrect: false, isTimeout: true, earnedPoints: 0, explanation: question.explanation });
   }
 
@@ -727,6 +873,12 @@
     });
 
     showScreen('result');
+
+    if (state.correctCount >= VICTORY_THRESHOLD) {
+      soundEngine.playVictory();
+    } else {
+      soundEngine.playRoundEnd();
+    }
   }
 
   /**
@@ -757,6 +909,9 @@
 
   // Registro de eventos iniciales
   function init() {
+    updateSoundToggleUI();
+    dom.soundToggleBtn.addEventListener('click', toggleSound);
+
     dom.modeCards.forEach((card) => {
       card.addEventListener('click', () => setMode(card.dataset.mode));
     });

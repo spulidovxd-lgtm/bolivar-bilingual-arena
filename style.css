@@ -106,6 +106,83 @@ body {
   max-width: 780px;
 }
 
+/* Barra superior global */
+.arena-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 0 4px;
+}
+
+.topbar-brand {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.sound-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: var(--neon-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.14);
+  transition: transform var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sound-toggle:hover {
+  transform: translateY(-1px);
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.24);
+}
+
+.sound-toggle:active {
+  transform: translateY(0);
+}
+
+.sound-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.sound-toggle .icon-sound-off {
+  display: none;
+}
+
+.sound-toggle.is-muted {
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.sound-toggle.is-muted:hover {
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+  box-shadow: 0 0 16px rgba(244, 63, 94, 0.14);
+}
+
+.sound-toggle.is-muted .icon-sound-on {
+  display: none;
+}
+
+.sound-toggle.is-muted .icon-sound-off {
+  display: block;
+}
+
 .card {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -318,6 +395,7 @@ body {
 .btn:focus-visible,
 .mode-card:focus-visible,
 .option-btn:focus-visible,
+.sound-toggle:focus-visible,
 .review-summary:focus-visible {
   outline: 2px solid var(--neon-cyan);
   outline-offset: 2px;
